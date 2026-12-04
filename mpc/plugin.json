@@ -1,0 +1,14 @@
+{
+  "name": "Jerzy Memory Delay",
+  "manufacturer": "Jerzy Audio",
+  "version": "0.1.1",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "JMd1",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "file32": "VST/jerzy-memory-delay-arm32.so",
+  "file64": "VST/jerzy-memory-delay-arm64.so",
+  "description": "Original six-model BBD delay engine"
+}

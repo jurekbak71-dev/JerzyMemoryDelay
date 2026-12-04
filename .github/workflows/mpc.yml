@@ -1,0 +1,44 @@
+name: Memory Delay MPC
+on:
+  push:
+    branches: [mpc-gen2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: inmusic-software/mpc-plugin-builder-sdk
+          ref: c2a720c87dd68cec2d95fe0382099f9b279c3707
+          path: mpc-sdk
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow ziglang==0.15.2
+      - run: g++ -std=c++17 -O2 -Isource tests/dsp_tests.cpp -o /tmp/dsp && /tmp/dsp
+      - run: python mpc/patch_telemetry.py mpc-sdk
+      - run: python mpc-sdk/tools/build.py mpc
+      - name: Host regression
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          native=mpc/build/native/jerzy-memory-delay.so
+          for block in 32 64 96 128 192 256 512; do
+            timeout 180 mpc-sdk/.sdk-tools/host_sim "$native" test --seconds 2 --block "$block" --playing --seed "$block" | tee "dist/host-$block.log"
+            grep -q '^Result: PASS' "dist/host-$block.log"
+          done
+      - name: Package
+        run: |
+          cd mpc/build
+          zip -r "$GITHUB_WORKSPACE/dist/Jerzy-Memory-Delay-MPC.zip" "Jerzy Audio - VST - Jerzy Memory Delay"
+          cd "$GITHUB_WORKSPACE/dist"
+          sha256sum *.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Memory-Delay-MPC
+          path: dist/

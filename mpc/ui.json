@@ -1,0 +1,70 @@
+{
+  "kit": "violet",
+  "qlinkGroups": "rows",
+  "pages": [
+    {
+      "name": "MEMORY",
+      "controls": [
+        {
+          "param": "Blend",
+          "type": "knob"
+        },
+        {
+          "param": "Level",
+          "type": "knob"
+        },
+        {
+          "param": "Feedback",
+          "type": "knob"
+        },
+        {
+          "param": "Mod Rate",
+          "type": "knob"
+        },
+        {
+          "param": "Depth",
+          "type": "knob"
+        },
+        {
+          "param": "Delay",
+          "type": "knob"
+        },
+        {
+          "param": "Circuit",
+          "type": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Wave",
+          "type": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Bypass",
+          "type": "switch"
+        },
+        {
+          "param": "Boost",
+          "type": "switch"
+        },
+        {
+          "param": "Squelch",
+          "type": "knob"
+        },
+        {
+          "param": "Modulation",
+          "type": "switch"
+        },
+        {
+          "param": "Tempo Sync",
+          "type": "switch"
+        },
+        {
+          "param": "Division",
+          "type": "knob",
+          "overlay": "menu"
+        }
+      ]
+    }
+  ]
+}

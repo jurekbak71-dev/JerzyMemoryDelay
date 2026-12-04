@@ -1,0 +1,2 @@
+# MPC port
+Original source/dsp.h and parameters.h unchanged, all 6 models and 14 persistent controls. Block automation differs from VST3 sample-offset automation. Live overload and stereo peak/RMS telemetry (15Hz), excluded from chunk, not automatable. Host notifications from process are experimental on real hardware. Skin and benchmark are separate follow-up steps; no hardware acceptance. SDK pinned c2a720c87dd68cec2d95fe0382099f9b279c3707.
