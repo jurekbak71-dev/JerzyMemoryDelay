@@ -41,6 +41,21 @@ jobs:
           python -m ziglang c++ -target aarch64-linux-gnu.2.31 -mcpu=cortex_a55 -std=c++17 -O2 -pthread -Impc-sdk/framework mpc/bench.cpp -ldl -o dist/memory-bench-arm64
           timeout 180 /tmp/memory-bench mpc/build/native/jerzy-memory-delay.so 0.2 | tee dist/benchmark-native.csv
           cp mpc/HARDWARE.md dist/
+      - name: Require deployable MPC skin before packaging
+        run: |
+          python - <<'PY'
+          import json, pathlib, xml.etree.ElementTree as ET
+          project=pathlib.Path("mpc")
+          manifest=json.loads((project/"plugin.json").read_text())
+          folder=project/"build"/(manifest["manufacturer"]+" - VST - "+manifest["name"])
+          skins=folder/"Plugin Skins"
+          for name in ("TUI.json","Q-Links.json"):
+              assert (skins/name).is_file() and (skins/name).stat().st_size>0, str(skins/name)
+          assert ET.parse(folder/"version.xml").getroot().findtext("uiversion")=="0.1.0.0"
+          tui=json.loads((skins/"TUI.json").read_text())
+          assert tui["pageData"]["tabs"]
+          print("Required skin files and UI version verified:",folder)
+          PY
       - name: Package
         run: |
           cd mpc/build
@@ -50,5 +65,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          name: Memory-Delay-MPC-test-logs
+          path: dist/*.log
+      - uses: actions/upload-artifact@v4
+        with:
           name: Memory-Delay-MPC
           path: dist/
+          if-no-files-found: error
