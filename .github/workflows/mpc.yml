@@ -22,6 +22,8 @@ jobs:
       - run: g++ -std=c++17 -O2 -Isource tests/dsp_tests.cpp -o /tmp/dsp && /tmp/dsp
       - run: python mpc/patch_telemetry.py mpc-sdk
       - run: python mpc-sdk/tools/build.py mpc
+      - run: python mpc/skin.py mpc-sdk
+      - run: python mpc-sdk/tools/validate.py "mpc/build/Jerzy Audio - VST - Jerzy Memory Delay" --params mpc/build/params.json
       - name: Host regression
         run: |
           set -euo pipefail
@@ -31,12 +33,20 @@ jobs:
             timeout 180 mpc-sdk/.sdk-tools/host_sim "$native" test --seconds 2 --block "$block" --playing --seed "$block" | tee "dist/host-$block.log"
             grep -q '^Result: PASS' "dist/host-$block.log"
           done
+      - name: Benchmark binaries and native smoke
+        run: |
+          set -euo pipefail
+          g++ -std=c++17 -O2 -pthread -Impc-sdk/framework mpc/bench.cpp -ldl -o /tmp/memory-bench
+          python -m ziglang c++ -target arm-linux-gnueabihf.2.31 -mcpu=cortex_a17 -std=c++17 -O2 -pthread -Impc-sdk/framework mpc/bench.cpp -ldl -o dist/memory-bench-arm32
+          python -m ziglang c++ -target aarch64-linux-gnu.2.31 -mcpu=cortex_a55 -std=c++17 -O2 -pthread -Impc-sdk/framework mpc/bench.cpp -ldl -o dist/memory-bench-arm64
+          timeout 180 /tmp/memory-bench mpc/build/native/jerzy-memory-delay.so 0.2 | tee dist/benchmark-native.csv
+          cp mpc/HARDWARE.md dist/
       - name: Package
         run: |
           cd mpc/build
           zip -r "$GITHUB_WORKSPACE/dist/Jerzy-Memory-Delay-MPC.zip" "Jerzy Audio - VST - Jerzy Memory Delay"
           cd "$GITHUB_WORKSPACE/dist"
-          sha256sum *.zip > SHA256SUMS.txt
+          sha256sum *.zip memory-bench-arm* > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
